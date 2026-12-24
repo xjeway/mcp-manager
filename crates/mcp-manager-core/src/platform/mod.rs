@@ -13,6 +13,9 @@ pub const ANTIGRAVITY_SHARED_CONFIG: &str = ".gemini/config/mcp_config.json";
 pub const ANTIGRAVITY_LEGACY_CONFIG: &str = ".gemini/antigravity/mcp_config.json";
 pub const WINDSURF_LEGACY_CONFIG: &str = ".codeium/windsurf/mcp_config.json";
 
+/// Data folder Windows creates for the MSIX build of Claude Desktop.
+const CLAUDE_MSIX_DATA: &str = "AppData/Local/Packages/Claude_pzs8sxrjxfjjc";
+
 /// Grok Build's config directory: `$GROK_HOME` when it is set, else `~/.grok`.
 fn grok_home(home_dir: &Path) -> PathBuf {
     std::env::var_os("GROK_HOME")
@@ -234,9 +237,19 @@ impl PlatformContext {
                 PlatformOs::MacOS => self
                     .home_dir
                     .join("Library/Application Support/Claude/claude_desktop_config.json"),
-                PlatformOs::Windows => self
-                    .home_dir
-                    .join("AppData/Roaming/Claude/claude_desktop_config.json"),
+                PlatformOs::Windows => {
+                    // MSIX installs may redirect AppData/Roaming into the package; that copy wins.
+                    let redirected = self
+                        .home_dir
+                        .join(CLAUDE_MSIX_DATA)
+                        .join("LocalCache/Roaming/Claude/claude_desktop_config.json");
+                    if redirected.exists() {
+                        redirected
+                    } else {
+                        self.home_dir
+                            .join("AppData/Roaming/Claude/claude_desktop_config.json")
+                    }
+                }
                 _ => self
                     .home_dir
                     .join(".config/Claude/claude_desktop_config.json"),
@@ -349,6 +362,7 @@ impl PlatformContext {
                 &[
                     "AppData/Local/AnthropicClaude/Claude.exe",
                     "AppData/Local/Programs/Claude/Claude.exe",
+                    CLAUDE_MSIX_DATA,
                 ][..],
             ),
             SupportedApp::Codex => (&["codex"][..], &[][..], &[][..]),
@@ -599,7 +613,7 @@ impl PlatformContext {
 
         candidates
             .iter()
-            .any(|relative| self.home_dir.join(relative).is_file())
+            .any(|relative| self.home_dir.join(relative).exists())
     }
 }
 
@@ -913,5 +927,33 @@ mod tests {
         let installed = ctx.detect_installed_apps();
 
         assert!(installed.contains(&SupportedApp::Cursor));
+    }
+
+    #[test]
+    fn detects_claude_desktop_msix_install() {
+        let home = tempdir().expect("tempdir");
+        let ctx = PlatformContext {
+            os: PlatformOs::Windows,
+            home_dir: home.path().to_path_buf(),
+            workspace_root: home.path().join("workspace"),
+        };
+        let app = SupportedApp::ClaudeDesktop;
+        assert!(!ctx.is_app_installed(app));
+
+        let redirected = home
+            .path()
+            .join(super::CLAUDE_MSIX_DATA)
+            .join("LocalCache/Roaming/Claude");
+        std::fs::create_dir_all(&redirected).expect("create package data");
+        assert!(ctx.is_app_installed(app));
+        assert_eq!(
+            ctx.user_app_config_path(app),
+            home.path()
+                .join("AppData/Roaming/Claude/claude_desktop_config.json")
+        );
+
+        let config = redirected.join("claude_desktop_config.json");
+        std::fs::write(&config, "{}").expect("write config");
+        assert_eq!(ctx.user_app_config_path(app), config);
     }
 }
