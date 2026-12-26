@@ -19,6 +19,8 @@ impl ReqwestClient {
     pub fn new() -> Result<Self, String> {
         // Same provider tauri-plugin-updater installs; whichever runs first wins.
         if rustls::crypto::CryptoProvider::get_default().is_none() {
+            // Keep the updater’s ring provider until both clients migrate together.
+            #[allow(deprecated)]
             let _ = rustls::crypto::ring::default_provider().install_default();
         }
         let client = reqwest::blocking::Client::builder()
