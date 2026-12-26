@@ -8,6 +8,8 @@ import { Segmented } from './Segmented'
 import { Tabs, tabId, tabPanelId } from './Tabs'
 import { Tooltip } from './Tooltip'
 import { parseMcpJson } from '../services/jsonParser'
+import { cherryPayload, openCherryStudio } from '../services/cherryStudio'
+import { confirmDialog } from '../services/nativeDialogs'
 import { openPath } from '../services/externalLinks'
 import type { MCPServer, SupportedApp, WorkspaceContext } from '../types/config'
 import { getClientCapability, getProjectConfigurableApps } from '../view-models/clientCapabilities'
@@ -255,6 +257,23 @@ export function ServerEditor({
 
     setWarnings(nextWarnings)
     setErrors(nextErrors)
+  }
+
+  const handleCherry = async () => {
+    let payload: string
+    try {
+      payload = cherryPayload(jsonText)
+    } catch {
+      setErrors([t('cherryInvalid')])
+      return
+    }
+    if (!await confirmDialog({ title: 'Cherry Studio', kind: 'warning', message: t('cherryConfirm') })) return
+    try {
+      await openCherryStudio(payload)
+      setErrors([])
+    } catch {
+      setErrors([t('cherryFailed')])
+    }
   }
 
   const handleParseJson = () => parseJsonText(jsonText)
@@ -694,6 +713,9 @@ export function ServerEditor({
                   <div className="config-json-footer">
                     <span>{server ? t('jsonPasteHintEdit') : t('jsonPasteHint')}</span>
                     <div className="config-json-actions">
+                      <button type="button" className="ghost-button config-json-parse" disabled={busy || !jsonText.trim()} onClick={() => void handleCherry()}>
+                        ↗ Cherry Studio
+                      </button>
                       <input
                         ref={fileInputRef}
                         type="file"

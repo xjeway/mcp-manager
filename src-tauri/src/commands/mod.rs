@@ -489,3 +489,36 @@ mod tests {
         );
     }
 }
+
+// Only open the fixed Cherry Studio installation route. Never echo the payload in errors.
+#[tauri::command]
+pub fn open_cherry_studio(payload: String) -> Result<(), String> {
+    if payload.is_empty()
+        || payload.len() > 16000
+        || !payload
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/' | b'='))
+    {
+        return Err("Invalid Cherry Studio payload".into());
+    }
+    let url = format!(
+        "cherrystudio://mcp/install?servers={}",
+        payload
+            .replace('+', "%2B")
+            .replace('/', "%2F")
+            .replace('=', "%3D")
+    );
+    #[cfg(target_os = "macos")]
+    let status = Command::new("open").arg(url).status();
+    #[cfg(target_os = "windows")]
+    let status = Command::new("rundll32.exe")
+        .arg("url.dll,FileProtocolHandler")
+        .arg(url)
+        .status();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let status = Command::new("xdg-open").arg(url).status();
+    match status {
+        Ok(s) if s.success() => Ok(()),
+        _ => Err("Could not open Cherry Studio".into()),
+    }
+}

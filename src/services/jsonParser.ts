@@ -65,7 +65,9 @@ function normalizeServer(id: string, input: Record<string, unknown>): MCPServer 
         ? input.httpUrl
         : typeof input.serverUrl === 'string'
           ? input.serverUrl
-          : undefined
+          : typeof input.baseUrl === 'string'
+            ? input.baseUrl
+            : undefined
   const transport: MCPServer['transport'] =
     type === 'http' || type === 'sse' || type === 'streamable-http' || url
       ? { type: 'http', url, ...(Object.keys(headers).length > 0 ? { headers } : {}) }
@@ -123,6 +125,18 @@ export function parseMcpJson(jsonText: string): ParseResult {
   }
 
   const obj = parsed as Record<string, unknown>
+  const list = Array.isArray(parsed) ? parsed : Array.isArray(obj.mcpServers) ? obj.mcpServers : null
+  if (list) {
+    const named = new Map<string, unknown>()
+    for (const item of list) {
+      const name = typeof item?.name === 'string' ? item.name.trim() : ''
+      if (!name || named.has(name)) {
+        return { servers: [], warnings: [], errors: [{ message: 'Expected unique MCP server names' }] }
+      }
+      named.set(name, item)
+    }
+    return parseMcpJson(JSON.stringify({ mcpServers: Object.fromEntries(named) }))
+  }
   const container =
     obj.mcpServers && typeof obj.mcpServers === 'object' && obj.mcpServers !== null
       ? (obj.mcpServers as Record<string, unknown>)

@@ -114,6 +114,8 @@ xattr -dr com.apple.quarantine "/Applications/MCP Manager.app"
   <a href="https://code.visualstudio.com"><kbd><img src="./public/logos/apps/vscode.svg" alt="VS Code logo" width="16" valign="middle" /> VS Code</kbd></a> &nbsp;
 </p>
 
+**Cherry Studio** 支持手动传输。在桌面端编辑服务器，选择 **JSON → ↗ Cherry Studio**，再到 Cherry Studio 中确认安装。也可以把 Cherry Studio 的 JSON 粘贴到编辑器导入。此方式不支持自动同步或回滚。系统链接可能让本机其他进程看到凭据，建议发送前移除密钥。远程服务使用 Streamable HTTP。
+
 ## 命令行（预览）
 
 `mcpmgr` 与桌面应用共用同一份 server 列表，在任一端的修改另一端都能看到。

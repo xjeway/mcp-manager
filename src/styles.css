@@ -1499,6 +1499,7 @@ button.stat-card:focus-visible {
 }
 
 .config-json-footer {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1513,7 +1514,7 @@ button.stat-card:focus-visible {
 
 .config-json-actions {
   display: inline-flex;
-  flex: none;
+  flex-wrap: wrap;
   gap: 6px;
 }
 

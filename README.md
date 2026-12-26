@@ -114,6 +114,8 @@ Every client below supports both **import** (read existing MCP servers from its 
   <a href="https://code.visualstudio.com"><kbd><img src="./public/logos/apps/vscode.svg" alt="VS Code logo" width="16" valign="middle" /> VS Code</kbd></a> &nbsp;
 </p>
 
+**Cherry Studio** supports manual transfer. In the desktop server editor, open **JSON → ↗ Cherry Studio** and review the installation in Cherry Studio. You can also paste its JSON into the editor. This does not sync or roll back Cherry Studio settings. System links can expose credentials to other local processes. Remove secrets before sending. Remote servers use Streamable HTTP.
+
 ## Command Line (Preview)
 
 `mcpmgr` shares the desktop app's server list, so changes made in either show up in the other.

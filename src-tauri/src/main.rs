@@ -24,6 +24,7 @@ fn main() {
             open_releases_link,
             open_repository_link,
             open_path,
+            commands::open_cherry_studio,
             current_workspace,
             import_detected_configs,
             detect_installed_apps,
