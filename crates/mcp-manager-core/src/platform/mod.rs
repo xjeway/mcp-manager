@@ -51,6 +51,12 @@ pub struct PlatformContext {
 }
 
 impl PlatformContext {
+    pub(crate) fn claude_msix_config(&self) -> PathBuf {
+        self.home_dir
+            .join(CLAUDE_MSIX_DATA)
+            .join("LocalCache/Roaming/Claude/claude_desktop_config.json")
+    }
+
     pub fn current() -> Self {
         let os = if cfg!(target_os = "macos") {
             PlatformOs::MacOS
@@ -239,10 +245,7 @@ impl PlatformContext {
                     .join("Library/Application Support/Claude/claude_desktop_config.json"),
                 PlatformOs::Windows => {
                     // MSIX installs may redirect AppData/Roaming into the package; that copy wins.
-                    let redirected = self
-                        .home_dir
-                        .join(CLAUDE_MSIX_DATA)
-                        .join("LocalCache/Roaming/Claude/claude_desktop_config.json");
+                    let redirected = self.claude_msix_config();
                     if redirected.exists() {
                         redirected
                     } else {
@@ -362,7 +365,6 @@ impl PlatformContext {
                 &[
                     "AppData/Local/AnthropicClaude/Claude.exe",
                     "AppData/Local/Programs/Claude/Claude.exe",
-                    CLAUDE_MSIX_DATA,
                 ][..],
             ),
             SupportedApp::Codex => (&["codex"][..], &[][..], &[][..]),
@@ -435,6 +437,9 @@ impl PlatformContext {
         self.command_exists(commands)
             || self.macos_app_bundle_exists(macos_bundles)
             || self.windows_install_exists(windows_paths)
+            || (app == SupportedApp::ClaudeDesktop
+                && self.os == PlatformOs::Windows
+                && self.home_dir.join(CLAUDE_MSIX_DATA).is_dir())
             || self.config_marker_exists(app)
     }
 
@@ -613,7 +618,7 @@ impl PlatformContext {
 
         candidates
             .iter()
-            .any(|relative| self.home_dir.join(relative).exists())
+            .any(|relative| self.home_dir.join(relative).is_file())
     }
 }
 

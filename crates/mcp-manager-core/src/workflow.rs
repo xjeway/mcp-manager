@@ -362,6 +362,13 @@ fn planning_inputs(
     for (_, operation) in &footprint {
         inputs.capture(&ctx.resolve_path(&operation.path))?;
     }
+    if ctx.os == crate::platform::PlatformOs::Windows
+        && footprint
+            .iter()
+            .any(|(app, _)| *app == SupportedApp::ClaudeDesktop)
+    {
+        inputs.capture_presence(&ctx.claude_msix_config());
+    }
     if footprint
         .iter()
         .any(|(app, _)| *app == SupportedApp::CodeBuddy)
@@ -1089,6 +1096,34 @@ mod tests {
             Some(ChangeAction::Unchanged)
         );
     }
+    #[test]
+    fn claude_msix_redirect_appearing_after_validation_blocks_roaming_write() {
+        let temp = tempdir().unwrap();
+        let ctx = PlatformContext {
+            os: PlatformOs::Windows,
+            home_dir: temp.path().join("home"),
+            workspace_root: temp.path().join("project"),
+        };
+        let roaming = ctx.user_app_config_path(SupportedApp::ClaudeDesktop);
+        let mut server =
+            crate::parser::parse_mcp_json(r#"{"mcpServers":{"local":{"command":"node"}}}"#)
+                .servers
+                .remove(0);
+        server.apps.insert(SupportedApp::ClaudeDesktop, true);
+        let config = MCPConfig {
+            version: 1,
+            servers: vec![server],
+        };
+        let prepared = super::prepare(&ctx, &config, None).unwrap();
+        prepared.validate(&ctx).unwrap();
+        let redirected = ctx.claude_msix_config();
+        fs::create_dir_all(redirected.parent().unwrap()).unwrap();
+        fs::write(&redirected, "{}").unwrap();
+        assert!(prepared.apply_validated(&ctx).is_err());
+        assert!(!roaming.exists());
+        assert_eq!(fs::read_to_string(redirected).unwrap(), "{}");
+    }
+
     #[test]
     fn fallback_changed_after_final_validation_is_rejected_at_the_write_boundary() {
         use crate::adapters::{AppAdapter, ZCodeAdapter};
