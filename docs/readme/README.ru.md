@@ -54,7 +54,7 @@
 | Платформа | Пакет |
 | --- | --- |
 | macOS | `.dmg` или `brew install --cask xjeway/mcp-manager/mcp-manager` |
-| Windows | `setup.exe` (x64 / arm64) или `.msi` (x64) |
+| Windows | `setup.exe` (x64 / arm64) или `.msi` (x64) или `winget install xjeway.MCPManager` |
 | Linux | `.deb`, `.rpm` или `.AppImage` |
 
 Выбирайте `arm64` / `aarch64` для Apple Silicon и устройств на ARM, в остальных случаях — `x64` / `x86_64` / `amd64`.
