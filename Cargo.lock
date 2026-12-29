@@ -1979,7 +1979,7 @@ dependencies = [
 
 [[package]]
 name = "mcp-manager"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "chrono",
  "mcp-manager-core",
@@ -1997,7 +1997,7 @@ dependencies = [
 
 [[package]]
 name = "mcp-manager-cli"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "clap",
  "cliclack",
@@ -2009,7 +2009,7 @@ dependencies = [
 
 [[package]]
 name = "mcp-manager-core"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "chrono",
  "serde",
