@@ -10,7 +10,7 @@ vi.mock('react-i18next', () => ({
     t: (key: string, options?: Record<string, unknown>) =>
       options && 'shown' in options ? `${key}:${options.shown}/${options.total}` : key,
   }),
-}))
+}));
 
 // React only runs act() warnings-free when told it is in a test environment.
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true

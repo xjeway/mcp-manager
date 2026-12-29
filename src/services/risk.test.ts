@@ -1,3 +1,4 @@
+import { createInstance } from 'i18next'
 import { describe, expect, it } from 'vitest'
 import { evaluateApplyRisks, sharedProjectSecretWarnings } from './risk'
 
@@ -93,7 +94,15 @@ describe('shared project secrets', () => {
     apps: { claudeCode: true } as never,
     placements: [{ app: 'claudeCode', scope: 'workspace', enabled: true }],
   })
-  const t = ((key: string, args?: Record<string, string>) => `${key}: ${JSON.stringify(args)}`) as import('i18next').TFunction
+  const i18n = createInstance()
+  void i18n.init({
+    lng: 'en',
+    resources: { en: { translation: {
+      sharedProjectSecretWarning: '{{server}} {{client}} {{path}} {{key}} {{advice}}',
+    } } },
+    interpolation: { escapeValue: false },
+  })
+  const t = i18n.getFixedT('en')
 
   it('names the target and key, never the value, without blocking apply', () => {
     const item = server()
