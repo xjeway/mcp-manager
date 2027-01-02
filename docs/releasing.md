@@ -136,7 +136,7 @@ The Homebrew workflow is intentionally separate from the tag-driven release work
 
 ## winget Publishing
 
-`publish-winget` uses [winget-releaser](https://github.com/vedantmgoyal9/winget-releaser) to open a pull request in [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) for every stable release. The new version is installable once Microsoft merges it.
+`publish-winget` uses [winget-releaser](https://github.com/vedantmgoyal9/winget-releaser) to open a pull request in [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) for every stable release. The new version is installable once Microsoft merges it and the winget catalog publishes the update.
 
 One-time setup:
 
