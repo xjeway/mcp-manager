@@ -54,7 +54,7 @@
 | 플랫폼 | 패키지 |
 | --- | --- |
 | macOS | `.dmg` 또는 `brew install --cask xjeway/mcp-manager/mcp-manager` |
-| Windows | `setup.exe` (x64 / arm64) 또는 `.msi` (x64) |
+| Windows | `setup.exe` (x64 / arm64) 또는 `.msi` (x64) 또는 `winget install xjeway.MCPManager` |
 | Linux | `.deb`, `.rpm` 또는 `.AppImage` |
 
 Apple Silicon 및 ARM 기기에서는 `arm64` / `aarch64`를, 그 외에는 `x64` / `x86_64` / `amd64`를 선택하세요.

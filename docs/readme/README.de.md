@@ -54,7 +54,7 @@ Laden Sie das Paket für Ihre Plattform aus dem [neuesten Release](https://githu
 | Plattform | Paket |
 | --- | --- |
 | macOS | `.dmg` oder `brew install --cask xjeway/mcp-manager/mcp-manager` |
-| Windows | `setup.exe` (x64 / arm64) oder `.msi` (x64) |
+| Windows | `setup.exe` (x64 / arm64) oder `.msi` (x64) oder `winget install xjeway.MCPManager` |
 | Linux | `.deb`, `.rpm` oder `.AppImage` |
 
 Wählen Sie `arm64` / `aarch64` für Apple Silicon und ARM-Geräte, sonst `x64` / `x86_64` / `amd64`.

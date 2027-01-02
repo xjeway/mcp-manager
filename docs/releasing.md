@@ -32,7 +32,7 @@ The generated assets are uploaded to a GitHub Release automatically. Tauri also 
   1. `prepare-release` creates or reuses the GitHub release exactly once per tag.
   2. `publish-tauri` keeps the current cross-platform build matrix and uploads only platform assets by `releaseId`.
   3. `publish-updater` uploads `latest.json` once after all matrix uploads complete.
-  Alongside the desktop matrix, `build-cli` builds `mcpmgr` for every target in `scripts/cli-targets.mjs` and uploads the archives to the same release. Once everything above succeeds, `publish-npm` publishes the npm packages and `publish-homebrew` updates the tap.
+  Alongside the desktop matrix, `build-cli` builds `mcpmgr` for every target in `scripts/cli-targets.mjs` and uploads the archives to the same release. Once everything above succeeds, `publish-npm` publishes the npm packages, `publish-homebrew` updates the tap, and `publish-winget` submits the Windows installers to winget.
   The matrix explicitly builds `app,dmg` on macOS, `nsis,msi` for stable Windows x64 tags, `nsis` for Windows prerelease x64 and Windows arm64 tags, and `appimage,deb,rpm` on Linux.
 - `.github/workflows/homebrew.yml`
   Runs after a stable GitHub Release is published. It downloads the macOS `.app.tar.gz` assets, computes their SHA-256 checksums, renders `Casks/mcp-manager.rb`, and pushes the result to `xjeway/homebrew-mcp-manager`. When the release has CLI archives it also renders `Formula/mcpmgr.rb` from the macOS and Linux ones.
@@ -133,6 +133,16 @@ brew install mcpmgr
 ```
 
 The Homebrew workflow is intentionally separate from the tag-driven release workflow because a cask should only reference a published release. It runs on `release.published`, skips prereleases, requires both macOS app tarballs, and fails without changing the release if either asset or checksum step is missing.
+
+## winget Publishing
+
+`publish-winget` uses [winget-releaser](https://github.com/vedantmgoyal9/winget-releaser) to open a pull request in [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) for every stable release. The new version is installable once Microsoft merges it and the winget catalog publishes the update.
+
+One-time setup:
+
+1. Get a first version of `xjeway.MCPManager` merged into `microsoft/winget-pkgs`; the action only updates existing packages.
+2. Fork `microsoft/winget-pkgs` to the `xjeway` account.
+3. Add a classic token with the `public_repo` and `workflow` scopes as the `WINGET_TOKEN` repository secret.
 
 ## npm Publishing
 
